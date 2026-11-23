@@ -15749,6 +15749,18 @@ function cancelLaborScheduleUi(id) {
 }
 </style>
 
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker
+        .register('/RRC-APP/sw.js', { scope: '/RRC-APP/' })
+        .catch(function (error) {
+          console.error('RRC service worker registration failed:', error);
+        });
+    });
+  }
+</script>
+
 </body>
   </html>
 

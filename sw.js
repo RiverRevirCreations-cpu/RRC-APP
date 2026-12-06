@@ -1,5 +1,5 @@
 
-const CACHE = 'rrc-shell-v20';
+const CACHE = 'rrc-shell-v21';
 
 const SHELL = [
   '/RRC-APP/',

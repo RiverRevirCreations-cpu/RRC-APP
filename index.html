@@ -13526,6 +13526,50 @@ function rrcInitSystemFeedback() {
   .rrc-phase1-checklist-card{width:100%;max-height:calc(100vh - 16px);border-radius:18px;padding:15px;}
   .rrc-phase1-phase-summary{grid-template-columns:1fr;}
 }
+
+/* Additive Version 95-style Checklist / Activity Log tabs */
+.rrc-phase1-tabs{display:flex;gap:6px;margin:14px 0 4px;padding:4px;border:1px solid #e2e8f0;border-radius:13px;background:#f8fafc;}
+.rrc-phase1-tab{flex:1;border:0;border-radius:9px;background:transparent;color:#64748b;padding:10px 12px;font-size:12px;font-weight:800;cursor:pointer;}
+.rrc-phase1-tab.active{background:#fff;color:#0f172a;box-shadow:0 1px 4px rgba(15,23,42,.10);}
+.rrc-phase1-tab-pane[hidden]{display:none!important;}
+.rrc-phase1-activity-form{margin-top:14px;padding:15px;border:1px solid #e2e8f0;border-radius:15px;background:#f8fafc;}
+.rrc-phase1-activity-form-title h4,.rrc-phase1-activity-history-head h4{margin:0;color:#0f172a;font-size:13px;font-weight:850;}
+.rrc-phase1-activity-form-title p{margin:3px 0 12px;color:#64748b;font-size:11px;}
+.rrc-phase1-activity-form label{display:block;margin:10px 0 6px;color:#334155;font-size:11px;font-weight:800;}
+.rrc-phase1-activity-form label span{color:#94a3b8;font-weight:500;}
+.rrc-phase1-activity-form textarea,.rrc-phase1-activity-form input[type=date]{display:block;width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:10px;background:#fff;padding:10px 11px;color:#0f172a;font:inherit;font-size:12px;outline:none;}
+.rrc-phase1-activity-form textarea{resize:vertical;min-height:88px;line-height:1.5;}
+.rrc-phase1-activity-form textarea:focus,.rrc-phase1-activity-form input[type=date]:focus{border-color:#64748b;box-shadow:0 0 0 3px rgba(100,116,139,.12);}
+.rrc-phase1-followup-field{max-width:260px;}
+.rrc-phase1-activity-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;}
+.rrc-phase1-activity-actions [role=status],.rrc-phase1-check-footer [role=status]{color:#64748b;font-size:10px;line-height:1.4;}
+.rrc-phase1-activity-permission-note{margin:9px 0 0;color:#94a3b8;font-size:10px;}
+.rrc-phase1-activity-history-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 0 9px;}
+.rrc-phase1-activity-history-head>span{color:#64748b;font-size:10px;}
+.rrc-phase1-activity-history-head b{color:#0f172a;}
+.rrc-phase1-activity-entry{padding:13px 14px;margin:8px 0;border:1px solid #e2e8f0;border-radius:13px;background:#fff;}
+.rrc-phase1-activity-meta{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+.rrc-phase1-activity-meta strong{color:#0f172a;font-size:11px;font-weight:850;}
+.rrc-phase1-activity-meta span{color:#94a3b8;font-size:10px;}
+.rrc-phase1-activity-message{margin-top:9px;color:#334155;font-size:12px;line-height:1.55;overflow-wrap:anywhere;}
+.rrc-phase1-activity-followup{margin-top:10px;padding:8px 10px;border-radius:9px;background:#f8fafc;color:#64748b;font-size:10px;}
+.rrc-phase1-activity-followup strong{color:#334155;}
+.rrc-phase1-check-footer{justify-content:space-between;align-items:center;}
+.rrc-phase1-check-footer>div{display:flex;gap:8px;}
+.rrc-phase1-check-save:disabled,.rrc-phase1-check-cancel:disabled,.rrc-phase1-checklist-close:disabled,.rrc-phase1-activity-actions button:disabled{opacity:.55;cursor:not-allowed;}
+.rrc-phase1-empty.rrc-phase1-error{color:#b91c1c;}
+@media(max-width:767px){
+  .rrc-phase1-tabs{position:sticky;top:0;z-index:2;background:#f8fafc;}
+  .rrc-phase1-activity-form{padding:12px;}
+  .rrc-phase1-activity-meta{display:block;}
+  .rrc-phase1-activity-meta span{display:block;margin-top:3px;}
+  .rrc-phase1-check-footer{align-items:flex-start;flex-direction:column;}
+  .rrc-phase1-check-footer>div{width:100%;}
+  .rrc-phase1-check-footer>div button{flex:1;}
+  .rrc-phase1-activity-actions{align-items:flex-start;flex-direction:column;}
+  .rrc-phase1-activity-actions button{width:100%;}
+}
+
 </style>
 
 <script id="rrc-event-operations-snapshot-script">
@@ -13585,16 +13629,63 @@ function rrcInitSystemFeedback() {
     return '<div class="rrc-phase1-progress-wrap"><div class="rrc-phase1-progress-top"><span class="rrc-phase1-progress-label">Event Progress</span><strong class="rrc-phase1-progress-value">'+pct+'%</strong></div><div class="rrc-phase1-progress-bar"><span style="width:'+pct+'%"></span></div><div class="rrc-phase1-progress-meta"><span>'+Number(progress.completed||0)+' of '+Number(progress.total||items.length)+' completed</span><span>'+(pct===100?'Ready / Complete':pct>=75?'Almost ready':pct>=50?'In progress':'Needs attention')+'</span></div><div class="rrc-phase1-phase-summary">'+chips+'</div></div>';
   }
 
+  function renderActivityEntries(entries){
+    var list=Array.isArray(entries)?entries:[];
+    var count=document.getElementById('rrcPhase1ActivityCount');
+    if(count)count.textContent=String(list.length);
+    var badge=document.getElementById('rrcPhase1ActivityTabCount');
+    if(badge)badge.textContent='('+list.length+')';
+    var host=document.getElementById('rrcPhase1ActivityEntries');
+    if(!host)return;
+    if(!list.length){
+      host.innerHTML='<div class="rrc-phase1-empty">No activity has been recorded for this booking yet.</div>';
+      return;
+    }
+    host.innerHTML=list.map(function(entry){
+      var next=entry.nextFollowUpDate
+        ? '<div class="rrc-phase1-activity-followup"><i class="fa-regular fa-calendar"></i> Next follow-up: <strong>'+esc(entry.nextFollowUpDate)+'</strong></div>'
+        : '';
+      var role=entry.staffRole?' · '+esc(entry.staffRole):'';
+      return '<article class="rrc-phase1-activity-entry"><div class="rrc-phase1-activity-meta"><strong>'+esc(entry.loggedBy||'RRC Staff')+'</strong><span>'+esc(entry.loggedAt||'')+role+'</span></div><div class="rrc-phase1-activity-message">'+esc(entry.message||'').replace(/\n/g,'<br>')+'</div>'+next+'</article>';
+    }).join('');
+  }
+
+  window.rrcSwitchPhase1Tab=function(tab){
+    var checklist=tab==='checklist';
+    var checklistPane=document.getElementById('rrcPhase1ChecklistPane');
+    var activityPane=document.getElementById('rrcPhase1ActivityPane');
+    var checklistTab=document.getElementById('rrcPhase1ChecklistTab');
+    var activityTab=document.getElementById('rrcPhase1ActivityTab');
+    if(checklistPane)checklistPane.hidden=!checklist;
+    if(activityPane)activityPane.hidden=checklist;
+    if(checklistTab){checklistTab.classList.toggle('active',checklist);checklistTab.setAttribute('aria-selected',checklist?'true':'false');}
+    if(activityTab){activityTab.classList.toggle('active',!checklist);activityTab.setAttribute('aria-selected',checklist?'false':'true');}
+  };
+
+  window.loadRrcPhase1BookingActivity=function(bookingRow){
+    var host=document.getElementById('rrcPhase1ActivityEntries');
+    if(host)host.innerHTML='<div class="rrc-phase1-empty">Loading activity history…</div>';
+    google.script.run.withSuccessHandler(function(data){
+      var modal=document.getElementById('rrcPhase1ChecklistModal');
+      if(!modal||Number(modal.dataset.bookingRow)!==Number(bookingRow))return;
+      renderActivityEntries(data&&data.entries);
+    }).withFailureHandler(function(err){
+      var current=document.getElementById('rrcPhase1ActivityEntries');
+      if(current)current.innerHTML='<div class="rrc-phase1-empty rrc-phase1-error">Unable to load activity history: '+esc(err&&err.message?err.message:err)+'</div>';
+    }).getRrcBookingActivity(authToken,Number(bookingRow));
+  };
+
   window.openRrcPhase1Checklist=function(bookingRow,client,date){
     var old=document.getElementById('rrcPhase1ChecklistModal');if(old)old.remove();
     var modal=document.createElement('div');modal.id='rrcPhase1ChecklistModal';modal.className='rrc-phase1-checklist-modal';
-    modal.innerHTML='<div class="rrc-phase1-checklist-card"><div class="rrc-phase1-checklist-head"><div><h3>Event Progress</h3><p>'+esc(client||'Booking')+' · '+esc(date||'')+'</p></div><button class="rrc-phase1-checklist-close" type="button" onclick="closeRrcPhase1Checklist()"><i class="fa-solid fa-xmark"></i></button></div><div id="rrcPhase1ChecklistBody"><div class="rrc-phase1-empty">Loading event progress…</div></div></div>';
+    modal.dataset.bookingRow=String(Number(bookingRow));
+    modal.innerHTML='<div class="rrc-phase1-checklist-card"><div class="rrc-phase1-checklist-head"><div><h3>Event Progress</h3><p>'+esc(client||'Booking')+' · '+esc(date||'')+'</p></div><button class="rrc-phase1-checklist-close" type="button" aria-label="Close" onclick="closeRrcPhase1Checklist()"><i class="fa-solid fa-xmark"></i></button></div><div class="rrc-phase1-tabs" role="tablist" aria-label="Event progress sections"><button type="button" id="rrcPhase1ChecklistTab" class="rrc-phase1-tab active" role="tab" aria-selected="true" aria-controls="rrcPhase1ChecklistPane" onclick="rrcSwitchPhase1Tab(\'checklist\')">Checklist</button><button type="button" id="rrcPhase1ActivityTab" class="rrc-phase1-tab" role="tab" aria-selected="false" aria-controls="rrcPhase1ActivityPane" onclick="rrcSwitchPhase1Tab(\'activity\')">Activity Log <span id="rrcPhase1ActivityTabCount">(0)</span></button></div><div id="rrcPhase1ChecklistBody"><div class="rrc-phase1-empty">Loading event progress…</div></div><section id="rrcPhase1ActivityPane" class="rrc-phase1-tab-pane" role="tabpanel" aria-labelledby="rrcPhase1ActivityTab" hidden><div class="rrc-phase1-activity-form"><div class="rrc-phase1-activity-form-title"><div><h4>Record Activity</h4><p>Log a client communication, update, or follow-up.</p></div></div><label for="rrcPhase1ActivityMessage">Activity / Communication</label><textarea id="rrcPhase1ActivityMessage" rows="4" maxlength="5000" placeholder="Example: Contacted the client to confirm the event details."></textarea><div class="rrc-phase1-followup-field"><label for="rrcPhase1NextFollowUp">Next Follow-Up Date <span>(optional)</span></label><input type="date" id="rrcPhase1NextFollowUp"></div><div class="rrc-phase1-activity-actions"><span id="rrcPhase1ActivitySaveStatus" role="status" aria-live="polite"></span><button type="button" id="rrcPhase1ActivitySaveButton" class="rrc-phase1-check-save" onclick="saveRrcPhase1BookingActivity('+Number(bookingRow)+')">Save Activity</button></div><p class="rrc-phase1-activity-permission-note">Saving activity entries is available to Managers and Admins.</p></div><div class="rrc-phase1-activity-history-head"><h4>Activity History</h4><span><b id="rrcPhase1ActivityCount">0</b> entries</span></div><div id="rrcPhase1ActivityEntries"><div class="rrc-phase1-empty">Loading activity history…</div></div></section></div>';
     document.body.appendChild(modal);
     google.script.run.withSuccessHandler(function(data){
       var body=document.getElementById('rrcPhase1ChecklistBody');if(!body)return;
       var items=Array.isArray(data&&data.items)?data.items:[];
       var grouped={};items.forEach(function(x){(grouped[x.phase]||(grouped[x.phase]=[])).push(x);});
-      var html=renderProgress(data,items);
+      var html='<section id="rrcPhase1ChecklistPane" class="rrc-phase1-tab-pane" role="tabpanel" aria-labelledby="rrcPhase1ChecklistTab">'+renderProgress(data,items);
       var order=['Before Event','Event Day','After Event'];
       order.forEach(function(phase){
         if(!grouped[phase])return;
@@ -13605,15 +13696,15 @@ function rrcInitSystemFeedback() {
           return '<div class="rrc-phase1-check-item"><input type="checkbox" id="rrcP1Check_'+idx+'" data-index="'+idx+'" '+(x.completed?'checked':'')+' onchange="window.rrcUpdateLiveChecklistProgress()"><label for="rrcP1Check_'+idx+'">'+esc(x.item)+'</label></div>';
         }).join('')+'</div>';
       });
-      html+='<div class="rrc-phase1-check-footer"><button type="button" class="rrc-phase1-check-cancel" onclick="closeRrcPhase1Checklist()">Cancel</button><button type="button" class="rrc-phase1-check-save" onclick="saveRrcPhase1Checklist('+Number(bookingRow)+')">Save Progress</button></div>';
+      html+='<div class="rrc-phase1-check-footer"><span id="rrcPhase1ChecklistSaveStatus" role="status" aria-live="polite"></span><div><button type="button" class="rrc-phase1-check-cancel" onclick="closeRrcPhase1Checklist()">Close</button><button type="button" id="rrcPhase1ChecklistSaveButton" class="rrc-phase1-check-save" onclick="saveRrcPhase1Checklist('+Number(bookingRow)+')">Save Progress</button></div></div></section>';
       body.innerHTML=html;
-      modal.dataset.items=JSON.stringify(items);
       modal._rrcItems = items;
       window.rrcUpdateLiveChecklistProgress = function(){ updateLiveProgress(modal); };
       updateLiveProgress(modal);
     }).withFailureHandler(function(err){
-      var body=document.getElementById('rrcPhase1ChecklistBody');if(body)body.innerHTML='<div class="rrc-phase1-empty">Unable to load event progress: '+esc(err&&err.message?err.message:err)+'</div>';
+      var body=document.getElementById('rrcPhase1ChecklistBody');if(body)body.innerHTML='<div class="rrc-phase1-empty rrc-phase1-error">Unable to load event progress: '+esc(err&&err.message?err.message:err)+'</div>';
     }).getRrcPhase1Checklist(authToken,Number(bookingRow));
+    window.loadRrcPhase1BookingActivity(bookingRow);
   };
 
   function updateLiveProgress(modal){
@@ -13654,12 +13745,82 @@ function rrcInitSystemFeedback() {
     modal.dataset.items=JSON.stringify(items);
   }
 
-  window.closeRrcPhase1Checklist=function(){var m=document.getElementById('rrcPhase1ChecklistModal');if(m)m.remove();window.rrcUpdateLiveChecklistProgress=null;};
+  function setModalSaving(modal,mode,saving){
+    if(!modal)return;
+    modal._rrcSaving=saving?mode:'';
+    var ids=['rrcPhase1ChecklistSaveButton','rrcPhase1ActivitySaveButton'];
+    ids.forEach(function(id){
+      var btn=document.getElementById(id);
+      if(btn)btn.disabled=!!saving;
+    });
+    var close=modal.querySelector('.rrc-phase1-checklist-close');
+    if(close)close.disabled=!!saving;
+    var cancel=modal.querySelector('.rrc-phase1-check-cancel');
+    if(cancel)cancel.disabled=!!saving;
+  }
+
+  window.saveRrcPhase1BookingActivity=function(bookingRow){
+    var modal=document.getElementById('rrcPhase1ChecklistModal');if(!modal||modal._rrcSaving)return;
+    var message=document.getElementById('rrcPhase1ActivityMessage');
+    var nextDate=document.getElementById('rrcPhase1NextFollowUp');
+    var button=document.getElementById('rrcPhase1ActivitySaveButton');
+    var status=document.getElementById('rrcPhase1ActivitySaveStatus');
+    var note=message?String(message.value||'').trim():'';
+    if(!note){if(status)status.textContent='Please enter an activity note.';if(message)message.focus();return;}
+    setModalSaving(modal,'activity',true);
+    if(button)button.textContent='Saving…';
+    if(status)status.textContent='Saving activity…';
+    google.script.run.withSuccessHandler(function(result){
+      if(!modal.isConnected)return;
+      if(result&&result.success===false){
+        setModalSaving(modal,'',false);if(button)button.textContent='Save Activity';
+        if(status)status.textContent=result.message||'Unable to save activity.';
+        return;
+      }
+      if(message)message.value='';
+      if(nextDate)nextDate.value='';
+      if(button)button.textContent='Save Activity';
+      if(status)status.textContent='Activity saved.';
+      setModalSaving(modal,'',false);
+      window.loadRrcPhase1BookingActivity(bookingRow);
+    }).withFailureHandler(function(err){
+      if(!modal.isConnected)return;
+      setModalSaving(modal,'',false);
+      if(button)button.textContent='Save Activity';
+      if(status)status.textContent='Unable to save. Your entry is still here. '+(err&&err.message?err.message:err);
+    }).recordRrcBookingActivity(authToken,Number(bookingRow),note,nextDate?nextDate.value:'');
+  };
+
+  window.closeRrcPhase1Checklist=function(){
+    var m=document.getElementById('rrcPhase1ChecklistModal');
+    if(m&&m._rrcSaving)return;
+    if(m)m.remove();
+    window.rrcUpdateLiveChecklistProgress=null;
+  };
+
   window.saveRrcPhase1Checklist=function(bookingRow){
-    var modal=document.getElementById('rrcPhase1ChecklistModal');if(!modal)return;
+    var modal=document.getElementById('rrcPhase1ChecklistModal');if(!modal||modal._rrcSaving)return;
     var items=Array.isArray(modal._rrcItems) ? modal._rrcItems : [];
     document.querySelectorAll('#rrcPhase1ChecklistBody input[data-index]').forEach(function(cb){var i=Number(cb.getAttribute('data-index'));if(items[i])items[i].completed=!!cb.checked;});
-    google.script.run.withSuccessHandler(function(){closeRrcPhase1Checklist();if(typeof loadDashboard==='function')loadDashboard();if(typeof loadRrcEventOpsSnapshot==='function')loadRrcEventOpsSnapshot();}).withFailureHandler(function(err){alert('Unable to save event progress: '+(err&&err.message?err.message:err));}).saveRrcPhase1Checklist(authToken,Number(bookingRow),items);
+    var button=document.getElementById('rrcPhase1ChecklistSaveButton');
+    var status=document.getElementById('rrcPhase1ChecklistSaveStatus');
+    setModalSaving(modal,'checklist',true);
+    if(button)button.textContent='Saving…';
+    if(status)status.textContent='Saving progress…';
+    google.script.run.withSuccessHandler(function(){
+      if(!modal.isConnected)return;
+      if(button)button.textContent='Save Progress';
+      if(status)status.textContent='Saved successfully.';
+      setModalSaving(modal,'',false);
+      window.closeRrcPhase1Checklist();
+      if(typeof loadDashboard==='function')loadDashboard();
+      if(typeof loadRrcEventOpsSnapshot==='function')loadRrcEventOpsSnapshot();
+    }).withFailureHandler(function(err){
+      if(!modal.isConnected)return;
+      setModalSaving(modal,'',false);
+      if(button)button.textContent='Save Progress';
+      if(status)status.textContent='Unable to save progress. '+(err&&err.message?err.message:err);
+    }).saveRrcPhase1Checklist(authToken,Number(bookingRow),items);
   };
 })();
 </script>

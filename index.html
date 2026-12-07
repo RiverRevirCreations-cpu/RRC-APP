@@ -7640,9 +7640,80 @@ function switchTab(tabId) {
   }
 
   function rrcDedicatedAssignments_(b) {
-    var a = b && (b.staff || b.assignedStaff || b.assignedCrew || b.crewAssignments || b['Assigned Staff']);
-    if (Array.isArray(a)) return a.map(function(x){return typeof x === 'string' ? x : String(x && (x.name || x.staffName || x.userName) || '');}).filter(Boolean);
-    return String(a || '').split(/[,;\\n]/).map(function(x){return x.trim();}).filter(Boolean);
+    if (!b) return [];
+
+    // Booking records created by the current booking form store the selected
+    // crew as staffNames. Prefer this canonical field over older aliases.
+    var fields = [
+      b.staffNames,
+      b.assignedStaffNames,
+      b.assignedCrewNames,
+      b.staff,
+      b.assignedStaff,
+      b.assignedCrew,
+      b.crewAssignments,
+      b['Assigned Staff']
+    ];
+
+    function nameFromItem_(item) {
+      if (item == null) return '';
+      if (typeof item === 'string' || typeof item === 'number') return String(item).trim();
+      if (typeof item === 'object') {
+        return String(
+          item.name || item.staffName || item.userName ||
+          item.fullName || item.employeeName || item.displayName || ''
+        ).trim();
+      }
+      return '';
+    }
+
+    function parseValue_(value) {
+      if (Array.isArray(value)) return value.map(nameFromItem_).filter(Boolean);
+
+      if (value && typeof value === 'object') {
+        // Handle keyed objects returned by older assignment workflows.
+        if (value.name || value.staffName || value.userName || value.fullName ||
+            value.employeeName || value.displayName) {
+          var singleName = nameFromItem_(value);
+          return singleName ? [singleName] : [];
+        }
+        return Object.keys(value).map(function(key) {
+          return nameFromItem_(value[key]) || (typeof value[key] === 'boolean' && value[key] ? key : '');
+        }).filter(Boolean);
+      }
+
+      var text = String(value == null ? '' : value).trim();
+      if (!text) return [];
+
+      // Some older records store an array as JSON text.
+      if ((text.charAt(0) === '[' && text.charAt(text.length - 1) === ']') ||
+          (text.charAt(0) === '{' && text.charAt(text.length - 1) === '}')) {
+        try {
+          var parsed = JSON.parse(text);
+          if (parsed && typeof parsed === 'object') return parseValue_(parsed);
+        } catch (ignore) {}
+      }
+
+      // Split only on explicit assignment delimiters; never split on spaces,
+      // since spaces are part of a person's full name.
+      return text.split(/[,;\n]+/).map(function(name) {
+        return name.trim();
+      }).filter(Boolean);
+    }
+
+    for (var i = 0; i < fields.length; i++) {
+      var names = parseValue_(fields[i]);
+      if (names.length) {
+        var seen = {};
+        return names.filter(function(name) {
+          var key = name.toLowerCase();
+          if (seen[key]) return false;
+          seen[key] = true;
+          return true;
+        });
+      }
+    }
+    return [];
   }
 
   function rrcDedicatedEligible_(b) {

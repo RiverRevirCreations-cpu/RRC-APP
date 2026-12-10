@@ -1,5 +1,42 @@
 
-const CACHE = 'rrc-shell-v22';
+const CACHE = 'rrc-shell-v23';
+const RRC_PUSH_APP_URL = new URL('/RRC-APP/', self.location.origin).href;
+
+// Display FCM notification payloads while the RRC app is in the background.
+self.addEventListener('push', (event) => {
+  let payload = {};
+  try { payload = event.data ? event.data.json() : {}; } catch (error) {}
+  const notification = payload.notification || {};
+  const data = payload.data || {};
+  const title = notification.title || data.title || 'RRC Notification';
+  const options = {
+    body: notification.body || data.body || 'You have a new RRC update.',
+    icon: notification.icon || '/RRC-APP/icons/rrc-icon-192.png',
+    badge: notification.badge || '/RRC-APP/icons/rrc-icon-192.png',
+    data: { url: data.url || (payload.fcmOptions && payload.fcmOptions.link) || RRC_PUSH_APP_URL }
+  };
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const targetUrl = new URL(
+    (event.notification.data && event.notification.data.url) || RRC_PUSH_APP_URL,
+    self.location.origin
+  ).href;
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const client of windows) {
+      if (client.url.indexOf('/RRC-APP/') !== -1 && 'focus' in client) {
+        await client.focus();
+        if ('navigate' in client && client.url !== targetUrl) await client.navigate(targetUrl);
+        return;
+      }
+    }
+    if (self.clients.openWindow) await self.clients.openWindow(targetUrl);
+  })());
+});
+
 
 const SHELL = [
   '/RRC-APP/',

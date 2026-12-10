@@ -16081,7 +16081,7 @@ function cancelLaborScheduleUi(id) {
     withBusy('Disabling push notifications on this device…',async function(){
       var token=currentToken;
       var msg=getMessaging();
-      if(!token && Notification.permission==='granted'){
+      if(!token && 'Notification' in window && Notification.permission==='granted'){
         var registration=await navigator.serviceWorker.ready;
         token=await firebase.messaging().getToken({vapidKey:vapidKey,serviceWorkerRegistration:registration});
       }

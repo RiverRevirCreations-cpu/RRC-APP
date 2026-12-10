@@ -16048,7 +16048,9 @@ function cancelLaborScheduleUi(id) {
     if(busy)return;
     busy=true;
     status(buttonLabel,false);
-    Promise.resolve().then(work).then(function(message){status(message||'Done.');}).catch(function(error){status(error&&error.message?error.message:String(error),true);}).finally(function(){busy=false;});
+    var task;
+    try { task = work(); } catch(error) { task = Promise.reject(error); }
+    Promise.resolve(task).then(function(message){status(message||'Done.');}).catch(function(error){status(error&&error.message?error.message:String(error),true);}).finally(function(){busy=false;});
   }
   window.rrcPushRefreshStatus=refreshStatus;
   window.rrcPushEnableDevice=function(){

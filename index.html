@@ -16018,6 +16018,22 @@ function cancelLaborScheduleUi(id) {
     if(!window.firebase || !firebase.messaging){throw new Error('Firebase messaging could not load. Check your internet connection and refresh RRC.');}
     if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
     messaging=firebase.messaging();
+    messaging.onMessage(function(payload){
+      var notification=payload&&payload.notification||{};
+      var data=payload&&payload.data||{};
+      var title=notification.title||data.title||'RRC Notification';
+      var options={
+        body:notification.body||data.body||'You have a new RRC update.',
+        icon:notification.icon||'/RRC-APP/icons/rrc-icon-192.png',
+        badge:notification.badge||'/RRC-APP/icons/rrc-icon-192.png',
+        data:{url:data.url||(payload&&payload.fcmOptions&&payload.fcmOptions.link)||'https://riverrevircreations-cpu.github.io/RRC-APP/'}
+      };
+      if('Notification' in window && Notification.permission==='granted'){
+        navigator.serviceWorker.ready.then(function(registration){
+          return registration.showNotification(title,options);
+        }).catch(function(error){console.warn('RRC foreground notification display failed:',error);});
+      }
+    });
     return messaging;
   }
   function bridgeCall(method, args, timeoutMs){

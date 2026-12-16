@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#3666ff">
 <script>
 (function () {
-  const API_URL = "https://script.google.com/macros/s/AKfycbyW1mCfjypbR_gepQMGRBYXTIemlRhmEKo3C7qUyaA/dev";
+  const API_URL = "https://script.google.com/macros/s/AKfycbz_VuOocluN4U5r3V6QdboTvxvQb_a-lJyaNSEYN6mjpMRVrupBUE2GS_V3N_bErlKt/exec";
 
   function makeRunner(handlers) {
     return new Proxy({}, {
@@ -9785,7 +9785,6 @@ function switchTab(tabId) {
             currentUserPosition = response.position || '';
             authToken = response.authToken || '';
             if (typeof window.rrcPersonalizeAccountChanged === 'function') window.rrcPersonalizeAccountChanged();
-            if (typeof window.rrcPushOnAccountReady === 'function') window.rrcPushOnAccountReady();
             updateUserGreeting(response.name || currentUserName, response.position);
             var managerNav = document.getElementById('managerUsersNav');
             if (managerNav) managerNav.classList.toggle('hidden', currentUserRole !== 'Manager');
@@ -9921,7 +9920,6 @@ function switchTab(tabId) {
           google.script.run.withFailureHandler(function(){}).revokeRrcAuthToken(tokenToRevoke);
         }
         currentUserRole=''; currentUserUsername=''; currentUserName=''; currentUserPosition=''; managerAuthPin=''; authToken='';
-        if (typeof window.rrcPushOnAccountSignedOut === 'function') window.rrcPushOnAccountSignedOut();
         if (typeof window.rrcPersonalizeAccountChanged === 'function') window.rrcPersonalizeAccountChanged();
         var managerNav=document.getElementById('managerUsersNav'); if(managerNav) managerNav.classList.add('hidden');
 
@@ -14759,7 +14757,7 @@ function sync(){var m=document.getElementById('rrcPersonalizePanel');if(!m)retur
 function fromForm(){var p=readPrefs(),m=document.getElementById('rrcPersonalizePanel');['theme','density','defaultCalendarView','weekStarts','reminderTiming'].forEach(function(k){var e=m.querySelector('[data-pm-select="'+k+'"]');if(e)p[k]=e.value;});var le=m.querySelector('[data-pm-select="workspaceLayout"]');if(le&&le.value!==currentLayout())changeLayout(le.value);['glass','showPositionInGreeting','emailNotifications','followupReminders','inquiryAlerts','bookingAlerts','paymentReminders','upcomingReminders'].forEach(function(k){var e=m.querySelector('[data-pm-toggle="'+k+'"]');if(e)p[k]=e.classList.contains('is-on');});Object.keys(p.dashboardCards).forEach(function(k){var e=m.querySelector('[data-pm-card="'+k+'"]');if(e)p.dashboardCards[k]=e.checked;});return p;}
 function state(v){var e=document.querySelector('[data-pm-save-state]');if(e)e.textContent=v;}
 function close(){var m=document.getElementById('rrcPersonalizePanel');if(m)m.hidden=true;var b=document.getElementById('rrcSidebarPersonalizeEntry');if(b)b.classList.remove('rrc-pm-active');menuOpen=false;}
-function open(){if(!isDesktopWorkspace())return;build();var m=document.getElementById('rrcPersonalizePanel');if(!m)return;sync();if(typeof window.rrcPushRefreshStatus==='function')window.rrcPushRefreshStatus();m.hidden=false;menuOpen=true;var b=document.getElementById('rrcSidebarPersonalizeEntry');if(b)b.classList.add('rrc-pm-active');}
+function open(){if(!isDesktopWorkspace())return;build();var m=document.getElementById('rrcPersonalizePanel');if(!m)return;sync();m.hidden=false;menuOpen=true;var b=document.getElementById('rrcSidebarPersonalizeEntry');if(b)b.classList.add('rrc-pm-active');}
 window.rrcOpenPersonalize=open;
 window.rrcPersonalizeAccountChanged=function(){
   try{apply();sync();}catch(e){console.warn('RRC Personalization account refresh failed:',e);}
@@ -14772,8 +14770,8 @@ function card(key,label){return '<label class="rrc-pm-check"><input type="checkb
 var securitySection='<section class="rrc-pm-section"><div class="rrc-pm-section-title">Account security</div><div class="rrc-pm-section-sub">Change your own password / PIN without changing your username, role, permissions, or profile.</div><div class="rrc-pm-grid"><div class="rrc-pm-field"><label>Current password / PIN</label><input type="password" inputmode="numeric" autocomplete="current-password" data-pm-security="current" placeholder="Enter current PIN"></div><div class="rrc-pm-field"><label>New password / PIN</label><input type="password" inputmode="numeric" autocomplete="new-password" data-pm-security="new" placeholder="4–20 digits"></div><div class="rrc-pm-field"><label>Confirm new password / PIN</label><input type="password" inputmode="numeric" autocomplete="new-password" data-pm-security="confirm" placeholder="Re-enter new PIN"></div></div><div class="rrc-pm-actions-right" style="margin-top:10px"><button type="button" class="rrc-pm-btn primary" data-pm-security-action="change">Change password / PIN</button></div><div class="rrc-pm-note" data-pm-security-status>Use your current password / PIN to verify the change.</div>'+
 
 '</section>';
-m.innerHTML='<div class="rrc-pm-head"><div><h3>Personalize</h3><p>Customize your personal workspace without changing the RRC system layout.</p></div><button type="button" class="rrc-pm-close" data-pm-action="close" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div><div class="rrc-pm-layout"><div class="rrc-pm-column"><section class="rrc-pm-section"><div class="rrc-pm-section-title">Workspace preferences</div><div class="rrc-pm-section-sub">These preferences belong to this browser and do not change other users’ settings.</div>'+sel('Theme','Choose how RRC should look on this desktop.','theme',[['light','Light'],['dark','Dark'],['system','System']])+sel('Workspace spacing','Choose how much breathing room the workspace uses.','density',[['comfortable','Comfortable'],['compact','Compact']])+tog('glass','Glass effect','Use subtle translucent cards and panels.')+tog('showPositionInGreeting','Show position in dashboard greeting','Keep your name and position together in the dashboard greeting.')+'</section><section class="rrc-pm-section"><div class="rrc-pm-section-title">Workspace layout</div><div class="rrc-pm-section-sub">Choose the desktop RRC workspace layout. This uses the existing layout system and does not change the mobile view.</div>'+sel('Desktop layout','Choose Sidebar navigation or the Tiles workspace.','workspaceLayout',[['sidebar','Sidebar'],['tiles','Tiles']])+'</section><section class="rrc-pm-section"><div class="rrc-pm-section-title">Dashboard preferences</div><div class="rrc-pm-section-sub">Choose the command-center information you want visible.</div><div class="rrc-pm-check-grid">'+card('today','Today’s Events')+card('inquiries','Pending Inquiries')+card('followups','Follow-ups')+card('balance','Outstanding Balances')+card('bookings','Recent Bookings')+card('leads','Recent Leads')+card('quick','Quick Actions')+card('alerts','Alerts')+'</div></section><section class="rrc-pm-section"><div class="rrc-pm-section-title">Calendar preferences</div><div class="rrc-pm-section-sub">Choose your preferred calendar behavior.</div>'+sel('Default calendar view','Your preferred starting view.','defaultCalendarView',[['month','Month'],['week','Week'],['day','Day']])+sel('Week starts','Choose Monday or Sunday.','weekStarts',[['monday','Monday'],['sunday','Sunday']])+sel('Reminder timing','Preferred reminder lead time.','reminderTiming',[['same day','Same day'],['1 day','1 day before'],['2 days','2 days before'],['1 week','1 week before']])+'</section></div><div class="rrc-pm-column"><section class="rrc-pm-section"><div class="rrc-pm-section-title">My profile</div><div class="rrc-pm-section-sub">Account identity is controlled by the existing RRC account system.</div><div class="rrc-pm-profile"><div class="rrc-pm-avatar">'+esc(d.avatar)+'</div><div><strong>'+esc(d.name)+'</strong><span>'+esc(d.position||d.role)+'</span></div></div><div class="rrc-pm-grid"><div class="rrc-pm-field"><label>Display name</label><input readonly data-pm-profile="name"></div><div class="rrc-pm-field"><label>Username</label><input readonly data-pm-profile="username"></div><div class="rrc-pm-field"><label>Role</label><input readonly data-pm-profile="role"></div><div class="rrc-pm-field"><label>Position</label><input readonly data-pm-profile="position"></div></div><div class="rrc-pm-note">Contact information and PIN/password changes remain under the existing account management system.</div></section>'+securitySection+'<section class="rrc-pm-section"><div class="rrc-pm-section-title">Notifications</div><div class="rrc-pm-section-sub">Choose which RRC alerts you want enabled.</div>'+tog('emailNotifications','Email notifications','Master email notification preference.')+tog('followupReminders','Follow-up reminders','Reminders for follow-ups due.')+tog('inquiryAlerts','New inquiry alerts','Notify when a new inquiry arrives.')+tog('bookingAlerts','New booking alerts','Notify when a booking is created or updated.')+tog('paymentReminders','Payment / balance reminders','Reminders for outstanding balances.')+tog('upcomingReminders','Upcoming-event reminders','Reminders for upcoming events.')+'</section><section class="rrc-pm-section" id="rrcPushDeviceSection"><div class="rrc-pm-section-title">Push Notifications</div><div class="rrc-pm-section-sub">Manage browser notifications for this device. This is separate from your RRC email and alert preferences.</div><div class="rrc-pm-note" data-rrc-push-status role="status" aria-live="polite" style="margin:0 0 14px;padding:10px 12px;border:1px solid #e2e8f0;border-radius:10px;background:#f8fafc;color:#475569;font-size:12px">Checking browser notification permission…</div><div class="rrc-pm-actions-right" style="flex-wrap:wrap;justify-content:flex-start"><button type="button" class="rrc-pm-btn primary" data-rrc-push-enable>Enable on this device</button><button type="button" class="rrc-pm-btn" data-rrc-push-test>Send test notification</button><button type="button" class="rrc-pm-btn" data-rrc-push-disable>Disable on this device</button></div><div class="rrc-pm-note">Enable registers this browser with your signed-in RRC account. Send test only after enabling successfully. Disable removes this device’s push registration.</div></section><section class="rrc-pm-section"><div class="rrc-pm-section-title">Email preferences</div><div class="rrc-pm-section-sub">Preferences for the RRC Email Center.</div><div class="rrc-pm-grid"><div class="rrc-pm-field"><label>Default sender</label><input readonly value="revir.creations26@gmail.com"></div><div class="rrc-pm-field"><label>Reply name</label><input readonly value="RRC user profile"></div></div><div class="rrc-pm-note">Email signature, invoice sending behavior, and client communication options can be connected to the Email Center automation layer without changing the current sender configuration.</div></section></div></div><div class="rrc-pm-actions"><span class="rrc-pm-save-state" data-pm-save-state>Preferences are stored locally.</span><div class="rrc-pm-actions-right"><button type="button" class="rrc-pm-btn" data-pm-action="reset">Reset</button><button type="button" class="rrc-pm-btn primary" data-pm-action="save">Save preferences</button></div></div>';
-document.body.appendChild(m);m.querySelector('[data-pm-action="close"]').onclick=close;var pushEnable=m.querySelector('[data-rrc-push-enable]'),pushTest=m.querySelector('[data-rrc-push-test]'),pushDisable=m.querySelector('[data-rrc-push-disable]');if(pushEnable)pushEnable.onclick=function(){if(typeof window.rrcPushEnableDevice==='function')window.rrcPushEnableDevice();};if(pushTest)pushTest.onclick=function(){if(typeof window.rrcPushSendTest==='function')window.rrcPushSendTest();};if(pushDisable)pushDisable.onclick=function(){if(typeof window.rrcPushDisableDevice==='function')window.rrcPushDisableDevice();};
+m.innerHTML='<div class="rrc-pm-head"><div><h3>Personalize</h3><p>Customize your personal workspace without changing the RRC system layout.</p></div><button type="button" class="rrc-pm-close" data-pm-action="close" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div><div class="rrc-pm-layout"><div class="rrc-pm-column"><section class="rrc-pm-section"><div class="rrc-pm-section-title">Workspace preferences</div><div class="rrc-pm-section-sub">These preferences belong to this browser and do not change other users’ settings.</div>'+sel('Theme','Choose how RRC should look on this desktop.','theme',[['light','Light'],['dark','Dark'],['system','System']])+sel('Workspace spacing','Choose how much breathing room the workspace uses.','density',[['comfortable','Comfortable'],['compact','Compact']])+tog('glass','Glass effect','Use subtle translucent cards and panels.')+tog('showPositionInGreeting','Show position in dashboard greeting','Keep your name and position together in the dashboard greeting.')+'</section><section class="rrc-pm-section"><div class="rrc-pm-section-title">Workspace layout</div><div class="rrc-pm-section-sub">Choose the desktop RRC workspace layout. This uses the existing layout system and does not change the mobile view.</div>'+sel('Desktop layout','Choose Sidebar navigation or the Tiles workspace.','workspaceLayout',[['sidebar','Sidebar'],['tiles','Tiles']])+'</section><section class="rrc-pm-section"><div class="rrc-pm-section-title">Dashboard preferences</div><div class="rrc-pm-section-sub">Choose the command-center information you want visible.</div><div class="rrc-pm-check-grid">'+card('today','Today’s Events')+card('inquiries','Pending Inquiries')+card('followups','Follow-ups')+card('balance','Outstanding Balances')+card('bookings','Recent Bookings')+card('leads','Recent Leads')+card('quick','Quick Actions')+card('alerts','Alerts')+'</div></section><section class="rrc-pm-section"><div class="rrc-pm-section-title">Calendar preferences</div><div class="rrc-pm-section-sub">Choose your preferred calendar behavior.</div>'+sel('Default calendar view','Your preferred starting view.','defaultCalendarView',[['month','Month'],['week','Week'],['day','Day']])+sel('Week starts','Choose Monday or Sunday.','weekStarts',[['monday','Monday'],['sunday','Sunday']])+sel('Reminder timing','Preferred reminder lead time.','reminderTiming',[['same day','Same day'],['1 day','1 day before'],['2 days','2 days before'],['1 week','1 week before']])+'</section></div><div class="rrc-pm-column"><section class="rrc-pm-section"><div class="rrc-pm-section-title">My profile</div><div class="rrc-pm-section-sub">Account identity is controlled by the existing RRC account system.</div><div class="rrc-pm-profile"><div class="rrc-pm-avatar">'+esc(d.avatar)+'</div><div><strong>'+esc(d.name)+'</strong><span>'+esc(d.position||d.role)+'</span></div></div><div class="rrc-pm-grid"><div class="rrc-pm-field"><label>Display name</label><input readonly data-pm-profile="name"></div><div class="rrc-pm-field"><label>Username</label><input readonly data-pm-profile="username"></div><div class="rrc-pm-field"><label>Role</label><input readonly data-pm-profile="role"></div><div class="rrc-pm-field"><label>Position</label><input readonly data-pm-profile="position"></div></div><div class="rrc-pm-note">Contact information and PIN/password changes remain under the existing account management system.</div></section>'+securitySection+'<section class="rrc-pm-section"><div class="rrc-pm-section-title">Notifications</div><div class="rrc-pm-section-sub">Choose which RRC alerts you want enabled.</div>'+tog('emailNotifications','Email notifications','Master email notification preference.')+tog('followupReminders','Follow-up reminders','Reminders for follow-ups due.')+tog('inquiryAlerts','New inquiry alerts','Notify when a new inquiry arrives.')+tog('bookingAlerts','New booking alerts','Notify when a booking is created or updated.')+tog('paymentReminders','Payment / balance reminders','Reminders for outstanding balances.')+tog('upcomingReminders','Upcoming-event reminders','Reminders for upcoming events.')+'</section><section class="rrc-pm-section"><div class="rrc-pm-section-title">Email preferences</div><div class="rrc-pm-section-sub">Preferences for the RRC Email Center.</div><div class="rrc-pm-grid"><div class="rrc-pm-field"><label>Default sender</label><input readonly value="revir.creations26@gmail.com"></div><div class="rrc-pm-field"><label>Reply name</label><input readonly value="RRC user profile"></div></div><div class="rrc-pm-note">Email signature, invoice sending behavior, and client communication options can be connected to the Email Center automation layer without changing the current sender configuration.</div></section></div></div><div class="rrc-pm-actions"><span class="rrc-pm-save-state" data-pm-save-state>Preferences are stored locally.</span><div class="rrc-pm-actions-right"><button type="button" class="rrc-pm-btn" data-pm-action="reset">Reset</button><button type="button" class="rrc-pm-btn primary" data-pm-action="save">Save preferences</button></div></div>';
+document.body.appendChild(m);m.querySelector('[data-pm-action="close"]').onclick=close;
 m.querySelector('[data-pm-security-action="change"]').onclick=changeRrcPmPassword;
 m.querySelector('[data-pm-action="reset"]').onclick=function(){writePrefs(cloneDefaults());apply();sync();state('Defaults restored');};m.querySelector('[data-pm-action="save"]').onclick=function(){writePrefs(fromForm());apply();sync();state('Preferences saved');};m.querySelectorAll('[data-pm-toggle]').forEach(function(b){b.onclick=function(){b.classList.toggle('is-on');}});}
 
@@ -15983,183 +15981,6 @@ function cancelLaborScheduleUi(id) {
 }
 </style>
 
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
-<script id="rrc-device-push-controller">
-(function(){
-  'use strict';
-  var firebaseConfig = {
-    apiKey: "AIzaSyCz08J41y6iXXh-mtnx-WZ8WmteJJhmDIo",
-    authDomain: "rrc-device-notifications.firebaseapp.com",
-    projectId: "rrc-device-notifications",
-    storageBucket: "rrc-device-notifications.firebasestorage.app",
-    messagingSenderId: "975309607145",
-    appId: "1:975309607145:web:448e5db23b866594efa078",
-    measurementId: "G-Y0W3V77G2Y"
-  };
-  var vapidKey = "BO_Pga1gA9L70nGPVAj6rl9EVGqxEjxx5qdbLY0p0JV45bvhLTGplyvPbI77ZsKaty9VizVO7faZMyoCgzd5JoI";
-  var messaging = null;
-  var currentToken = '';
-  var busy = false;
-
-  function status(message, isError){
-    var el = document.querySelector('[data-rrc-push-status]');
-    if(el){el.textContent=message||'';el.style.color=isError?'#dc2626':'';}
-  }
-  function getMessaging(){
-    if(messaging)return messaging;
-    if(!window.firebase || !firebase.messaging){throw new Error('Firebase messaging could not load. Check your internet connection and refresh RRC.');}
-    if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
-    messaging=firebase.messaging();
-    messaging.onMessage(function(payload){
-      var notification=payload&&payload.notification||{};
-      var data=payload&&payload.data||{};
-      var title=notification.title||data.title||'RRC Notification';
-      var options={
-        body:notification.body||data.body||'You have a new RRC update.',
-        icon:notification.icon||'/RRC-APP/icons/rrc-icon-192.png',
-        badge:notification.badge||'/RRC-APP/icons/rrc-icon-192.png',
-        data:{url:data.url||(payload&&payload.fcmOptions&&payload.fcmOptions.link)||'https://riverrevircreations-cpu.github.io/RRC-APP/'}
-      };
-      if('Notification' in window && Notification.permission==='granted'){
-        navigator.serviceWorker.ready.then(function(registration){
-          return registration.showNotification(title,options);
-        }).catch(function(error){console.warn('RRC foreground notification display failed:',error);});
-      }
-    });
-    return messaging;
-  }
-  function bridgeCall(method, args, timeoutMs){
-    return new Promise(function(resolve,reject){
-      var settled=false;
-      var timer=setTimeout(function(){if(!settled){settled=true;reject(new Error('The RRC server did not respond in time.'));}},timeoutMs||12000);
-      var runner=google.script.run
-        .withSuccessHandler(function(result){if(settled)return;settled=true;clearTimeout(timer);resolve(result);})
-        .withFailureHandler(function(error){if(settled)return;settled=true;clearTimeout(timer);reject(error||new Error('RRC server request failed.'));});
-      runner[method].apply(runner,args);
-    });
-  }
-  function deviceInfo(token){
-    var ua=navigator.userAgent||'';
-    var platform=navigator.userAgentData&&navigator.userAgentData.platform || navigator.platform || 'Browser';
-    var browser=/Edg\//.test(ua)?'Edge':/Chrome\//.test(ua)?'Chrome':/Firefox\//.test(ua)?'Firefox':/Safari\//.test(ua)?'Safari':'Browser';
-    return {fcmToken:token,platform:String(platform).slice(0,80),deviceLabel:browser+' on '+String(platform).slice(0,60),userAgent:ua.slice(0,500)};
-  }
-  var accountId = '';
-  var popupDismissed = false;
-  function dismissalKey(id){return 'rrcPushRemindLater:'+String(id||'');}
-  function closeOptIn(){var p=document.getElementById('rrcPushOptIn');if(p)p.remove();}
-  function showOptIn(id){
-    if(!id || popupDismissed)return;
-    try{if(sessionStorage.getItem(dismissalKey(id))==='1')return;}catch(ignore){}
-    if(document.getElementById('rrcPushOptIn'))return;
-    var overlay=document.createElement('div');overlay.id='rrcPushOptIn';
-    overlay.style.cssText='position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(15,23,42,.58)';
-    var card=document.createElement('div');card.setAttribute('role','dialog');card.setAttribute('aria-modal','true');card.setAttribute('aria-labelledby','rrcPushOptInTitle');
-    card.style.cssText='width:min(440px,100%);padding:26px;border-radius:18px;background:#fff;color:#172033;box-shadow:0 24px 70px rgba(0,0,0,.28);font-family:inherit';
-    card.innerHTML='<div style="font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#64748b;margin-bottom:10px">RIVER REVIR CREATIONS</div><h2 id="rrcPushOptInTitle" style="font-size:22px;line-height:1.25;font-weight:800;margin:0 0 10px">Stay updated with RRC</h2><p style="font-size:14px;line-height:1.6;color:#475569;margin:0 0 22px">Receive important RRC updates, inquiry alerts, booking reminders, and follow-up notifications even when the app isn\'t open.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" data-rrc-push-popup-enable style="flex:1;min-width:160px;padding:12px 16px;border:0;border-radius:10px;background:#365cf5;color:#fff;font-weight:800;cursor:pointer">Enable Notifications</button><button type="button" data-rrc-push-popup-later style="padding:12px 16px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#334155;font-weight:700;cursor:pointer">Remind Me Later</button></div>';
-    overlay.appendChild(card);document.body.appendChild(overlay);
-    card.querySelector('[data-rrc-push-popup-enable]').onclick=function(){closeOptIn();window.rrcPushEnableDevice();};
-    card.querySelector('[data-rrc-push-popup-later]').onclick=function(){try{sessionStorage.setItem(dismissalKey(id),'1');}catch(ignore){}closeOptIn();};
-  }
-  async function checkAccountStatus(){
-    if(!window.authToken)return;
-    try{
-      var initial=await bridgeCall('getRrcPushDeviceStatus',[window.authToken,''],12000);
-      if(!initial||initial.success!==true||!initial.accountId)return;
-      accountId=String(initial.accountId);
-      if(!('Notification' in window)){status('This browser does not support web notifications.',true);return;}
-      if(Notification.permission==='denied'){
-        closeOptIn();status('Notifications are blocked in this browser. To enable them, open this site’s browser permissions, change Notifications to Allow, then refresh RRC.',true);return;
-      }
-      var token='';
-      if(Notification.permission==='granted'){
-        try{
-          var registration=await navigator.serviceWorker.ready;
-          getMessaging();
-          token=await firebase.messaging().getToken({vapidKey:vapidKey,serviceWorkerRegistration:registration});
-        }catch(error){console.warn('RRC push token status check failed:',error);}
-      }
-      var state=token?await bridgeCall('getRrcPushDeviceStatus',[window.authToken,token],12000):{registered:false};
-      if(state&&state.registered){currentToken=token;closeOptIn();status('Push notifications are enabled for this RRC account on this device.');return;}
-      currentToken='';
-      if(Notification.permission==='granted')status('Browser permission is allowed, but this RRC account has not enabled notifications on this device.');
-      else status('Push notifications are not enabled for this RRC account on this device yet.');
-      showOptIn(accountId);
-    }catch(error){console.warn('RRC push account status could not be checked:',error);status('Unable to check this account’s push registration. Open Personalize and try again.',true);}
-  }
-  function refreshStatus(){
-    if(!window.authToken){closeOptIn();accountId='';return;}
-    checkAccountStatus();
-  }
-  function withBusy(buttonLabel, work){
-    if(busy)return;
-    busy=true;
-    status(buttonLabel,false);
-    var task;
-    try { task = work(); } catch(error) { task = Promise.reject(error); }
-    Promise.resolve(task).then(function(message){status(message||'Done.');}).catch(function(error){status(error&&error.message?error.message:String(error),true);}).finally(function(){busy=false;});
-  }
-  window.rrcPushRefreshStatus=refreshStatus;
-  window.rrcPushOnAccountReady=function(){accountId='';popupDismissed=false;closeOptIn();refreshStatus();};
-  window.rrcPushEnableDevice=function(){
-    withBusy('Enabling notifications for this RRC account…',async function(){
-      if(!window.isSecureContext)throw new Error('Notifications require a secure HTTPS connection.');
-      if(!('Notification' in window))throw new Error('This browser does not support web notifications.');
-      if(!window.authToken)throw new Error('Please sign in to RRC again.');
-      var permission=Notification.permission;
-      if(permission==='denied')throw new Error('Notifications are blocked. Allow them in this site’s browser permissions, then refresh RRC.');
-      if(permission!=='granted')permission=await Notification.requestPermission();
-      if(permission!=='granted')throw new Error(permission==='denied'?'Permission was denied. Allow notifications in browser site settings, then refresh RRC.':'Notification permission was not granted.');
-      var registration=await navigator.serviceWorker.ready;
-      getMessaging();
-      var token=await firebase.messaging().getToken({vapidKey:vapidKey,serviceWorkerRegistration:registration});
-      if(!token)throw new Error('Firebase did not return a device token.');
-      var result=await bridgeCall('registerRrcPushDevice',[window.authToken,deviceInfo(token)],15000);
-      if(!result||result.success!==true)throw new Error(result&&result.message?result.message:'RRC could not register this device.');
-      currentToken=token;closeOptIn();
-      return result.message||'This device is now registered for RRC push notifications.';
-    });
-  };
-  window.rrcPushSendTest=function(){
-    withBusy('Sending a test notification…',async function(){
-      if(!window.authToken)throw new Error('Please sign in to RRC again.');
-      var result=await bridgeCall('sendRrcPushTest',[window.authToken],20000);
-      if(!result||result.success!==true)throw new Error(result&&result.message?result.message:'The test notification could not be sent.');
-      return result.message||('Test notification sent to '+(result.sent||0)+' device(s).');
-    });
-  };
-  window.rrcPushDisableDevice=function(){
-    withBusy('Disabling push notifications on this device…',async function(){
-      var token=currentToken;
-      if(!token && 'Notification' in window && Notification.permission==='granted'){
-        var registration=await navigator.serviceWorker.ready;
-        getMessaging();
-        token=await firebase.messaging().getToken({vapidKey:vapidKey,serviceWorkerRegistration:registration});
-      }
-      if(!token)throw new Error('RRC could not identify this browser’s Firebase token. If notifications are blocked, allow them in browser site settings and retry.');
-      if(token && window.authToken){
-        var result=await bridgeCall('unregisterRrcPushDevice',[window.authToken,token],12000);
-        if(result&&result.success===false)throw new Error(result.message||'RRC could not unregister this device.');
-      }
-      currentToken='';
-      if(accountId){try{sessionStorage.setItem(dismissalKey(accountId),'1');}catch(ignore){}}
-      closeOptIn();
-      return 'Push notifications have been disabled for this RRC account on this device. Other account registrations on this browser are unchanged.';
-    });
-  };
-  window.rrcPushPrepareSignOut=function(done){
-    // Sign-out preserves this account's registration and the shared browser token.
-    closeOptIn();
-    if(typeof done==='function')done();
-  };
-  window.rrcPushOnAccountSignedOut=function(){closeOptIn();accountId='';currentToken='';};
-  if('Notification' in window && Notification.permission==='granted'){
-    // Do not prompt or enroll automatically; permission alone is not account consent.
-    refreshStatus();
-  }
-})();
-</script>
 <script>
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {

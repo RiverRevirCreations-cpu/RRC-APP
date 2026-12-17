@@ -15,6 +15,9 @@ firebase.initializeApp({
 
 const rrcMessaging = firebase.messaging();
 rrcMessaging.onBackgroundMessage((payload) => {
+  // FCM automatically displays messages that already contain a notification payload.
+  // Only data-only messages are displayed manually here, preventing duplicate alerts.
+  if (payload && payload.notification) return;
   const notification = payload && payload.notification || {};
   const data = payload && payload.data || {};
   const title = notification.title || data.title || 'RRC Notification';
@@ -39,7 +42,11 @@ self.addEventListener('notificationclick', (event) => {
     ? event.notification.data.url
     : 'https://riverrevircreations-cpu.github.io/RRC-APP/';
   event.waitUntil((async () => {
-    const url = new URL(target, self.location.origin).href;
+    const requested = new URL(target, self.location.origin);
+    const appRoot = new URL('/RRC-APP/', self.location.origin);
+    const url = requested.origin === self.location.origin && requested.pathname.startsWith(appRoot.pathname)
+      ? requested.href
+      : appRoot.href;
     const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     for (const client of windows) {
       if (client.url === url && 'focus' in client) return client.focus();

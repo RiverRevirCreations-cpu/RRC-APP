@@ -1,4 +1,53 @@
 
+// Firebase Cloud Messaging background support for RRC device notifications.
+importScripts('https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js');
+importScripts('https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js');
+
+firebase.initializeApp({
+  apiKey: 'AIzaSyCz08J41y6iXXh-mtnx-WZ8WmteJJhmDIo',
+  authDomain: 'rrc-device-notifications.firebaseapp.com',
+  projectId: 'rrc-device-notifications',
+  storageBucket: 'rrc-device-notifications.firebasestorage.app',
+  messagingSenderId: '975309607145',
+  appId: '1:975309607145:web:448e5db23b866594efa078',
+  measurementId: 'G-Y0W3V77G2Y'
+});
+
+const rrcMessaging = firebase.messaging();
+rrcMessaging.onBackgroundMessage((payload) => {
+  const notification = payload && payload.notification || {};
+  const data = payload && payload.data || {};
+  const title = notification.title || data.title || 'RRC Notification';
+  const options = {
+    body: notification.body || data.body || 'You have a new RRC update.',
+    icon: notification.icon || '/RRC-APP/icons/rrc-icon-192.png',
+    badge: notification.badge || '/RRC-APP/icons/rrc-icon-192.png',
+    tag: data.notificationKey || undefined,
+    data: {
+      url: data.actionUrl || data.url ||
+        (payload && payload.fcmOptions && payload.fcmOptions.link) ||
+        'https://riverrevircreations-cpu.github.io/RRC-APP/'
+    }
+  };
+  return self.registration.showNotification(title, options);
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const target = event.notification && event.notification.data &&
+    event.notification.data.url
+    ? event.notification.data.url
+    : 'https://riverrevircreations-cpu.github.io/RRC-APP/';
+  event.waitUntil((async () => {
+    const url = new URL(target, self.location.origin).href;
+    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const client of windows) {
+      if (client.url === url && 'focus' in client) return client.focus();
+    }
+    if (self.clients.openWindow) return self.clients.openWindow(url);
+  })());
+});
+
 const CACHE = 'rrc-shell-v22';
 
 const SHELL = [

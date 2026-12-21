@@ -28,13 +28,15 @@ self.addEventListener('install', (event) => {
   self.skipWaiting();
 });
 
-// Activate the new worker and remove older caches.
+// Activate the new worker and remove OLDER caches of THIS app only.
+// Cache Storage is shared by apps on the same origin, so only caches using
+// this app's 'rrc-shell-' prefix are removed. Other app namespaces are preserved.
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
       Promise.all(
         keys
-          .filter((key) => key !== CACHE)
+          .filter((key) => key.startsWith('rrc-shell-') && key !== CACHE)
           .map((key) => caches.delete(key))
       )
     )
